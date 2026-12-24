@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Rasuvaeff\Yii3AbTestingOutbox;
 
+use Rasuvaeff\Outbox\Outbox;
 use Rasuvaeff\Yii3AbTesting\ExposureEvent;
 use Rasuvaeff\Yii3AbTesting\ExposureTracker;
-use Rasuvaeff\Yii3Outbox\Outbox;
 
 /**
  * Records each exposure as a durable outbox message via {@see Outbox::record()}.

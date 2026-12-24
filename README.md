@@ -9,7 +9,7 @@
 [Русская версия](README.ru.md)
 
 Records [`rasuvaeff/yii3-ab-testing`](https://github.com/rasuvaeff/yii3-ab-testing)
-exposure and conversion events into [`rasuvaeff/yii3-outbox`](https://github.com/rasuvaeff/yii3-outbox)
+exposure and conversion events into [`rasuvaeff/outbox`](https://github.com/rasuvaeff/outbox)
 as durable messages. The request path stays fast and survives analytics outages;
 a worker exports the outbox asynchronously (e.g. with `yii3-outbox-clickhouse`).
 
@@ -44,7 +44,7 @@ visitor's latency.
 
 - PHP 8.3+
 - `rasuvaeff/yii3-ab-testing` ^2.0
-- `rasuvaeff/yii3-outbox` ^1.2
+- `rasuvaeff/outbox` ^0.1
 - `psr/clock` ^1.0
 
 ## Installation
@@ -68,7 +68,7 @@ use Rasuvaeff\Yii3AbTestingOutbox\DefaultAbTestingOutboxMessageFactory;
 use Rasuvaeff\Yii3AbTestingOutbox\OutboxConversionTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\OutboxExposureTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\PseudonymousAggregateIdStrategy;
-use Rasuvaeff\Yii3Outbox\Outbox;
+use Rasuvaeff\Outbox\Outbox;
 
 $outbox = new Outbox(storage: $storage, clock: $clock);   // storage from yii3-outbox-db
 $messageFactory = new DefaultAbTestingOutboxMessageFactory(
@@ -194,7 +194,7 @@ use Rasuvaeff\Yii3AbTesting\ExposureTracker;
 use Rasuvaeff\Yii3AbTesting\LoggerExposureTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\AbTestingOutboxMessageFactoryInterface;
 use Rasuvaeff\Yii3AbTestingOutbox\OutboxExposureTracker;
-use Rasuvaeff\Yii3Outbox\Outbox;
+use Rasuvaeff\Outbox\Outbox;
 
 return [
     ExposureTracker::class => static fn (

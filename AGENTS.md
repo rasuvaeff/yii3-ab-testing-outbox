@@ -5,7 +5,7 @@ Guidance for AI agents working on this package. Read before changing code.
 ## What this is
 
 A thin **producer** adapter: it turns `yii3-ab-testing` exposure/conversion
-events into durable `yii3-outbox` messages. A worker (with
+events into durable `rasuvaeff/outbox` messages. A worker (with
 `yii3-outbox-clickhouse` or another transport) drains the outbox later. Namespace:
 `Rasuvaeff\Yii3AbTestingOutbox`.
 

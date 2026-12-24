@@ -1,5 +1,21 @@
 # Upgrade guide
 
+## 3.0 → 4.0
+
+```bash
+composer remove rasuvaeff/yii3-outbox
+composer require rasuvaeff/outbox:^0.1 rasuvaeff/yii3-ab-testing-outbox:^4.0
+```
+
+The old and the new core cannot be installed together, so take the storage and
+the exporter in the same step: `rasuvaeff/yii3-outbox-db:^3.0`,
+`rasuvaeff/yii3-outbox-clickhouse:^2.0`.
+
+Rename the namespace `Rasuvaeff\Yii3Outbox\` to `Rasuvaeff\Outbox\` wherever
+your code builds an `Outbox` for the trackers. Nothing else changes: the same
+message types and payloads are recorded, so messages already in the table are
+exported by the new worker.
+
 ## 2.x -> 3.0
 
 Version 3.0 removes the insecure empty-secret default for pseudonymous

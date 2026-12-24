@@ -9,7 +9,7 @@ use Rasuvaeff\Yii3AbTestingOutbox\DefaultAbTestingOutboxMessageFactory;
 use Rasuvaeff\Yii3AbTestingOutbox\OutboxConversionTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\OutboxExposureTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\PseudonymousAggregateIdStrategy;
-use Rasuvaeff\Yii3Outbox\Outbox;
+use Rasuvaeff\Outbox\Outbox;
 
 /** @var array $params */
 

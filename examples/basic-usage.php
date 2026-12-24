@@ -15,8 +15,8 @@ use Rasuvaeff\Yii3AbTestingOutbox\OutboxConversionTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\OutboxExposureTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\DefaultAbTestingOutboxMessageFactory;
 use Rasuvaeff\Yii3AbTestingOutbox\PseudonymousAggregateIdStrategy;
-use Rasuvaeff\Yii3Outbox\InMemoryStorage;
-use Rasuvaeff\Yii3Outbox\Outbox;
+use Rasuvaeff\Outbox\InMemoryStorage;
+use Rasuvaeff\Outbox\Outbox;
 
 /**
  * The durable delivery path: the request writes a row to the outbox and

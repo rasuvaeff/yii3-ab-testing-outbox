@@ -25,8 +25,8 @@
         "php": "8.3 - 8.5",
         "ext-json": "*",
         "psr/clock": "^1.0",
-        "rasuvaeff/yii3-ab-testing": "^2.0",
-        "rasuvaeff/yii3-outbox": "^1.2"
+        "rasuvaeff/outbox": "^0.1",
+        "rasuvaeff/yii3-ab-testing": "^2.0"
     },
     "require-dev": {
         "ergebnis/composer-normalize": "^2.51",
@@ -37,8 +37,8 @@
         "rasuvaeff/clickhouse-toolkit": "^1.6",
         "rasuvaeff/rector-named-literals": "^1.0",
         "rasuvaeff/yii3-ab-testing-clickhouse": "^2.0",
-        "rasuvaeff/yii3-outbox-clickhouse": "^1.2",
-        "rasuvaeff/yii3-outbox-db": "^2.0",
+        "rasuvaeff/yii3-outbox-clickhouse": "^2.0",
+        "rasuvaeff/yii3-outbox-db": "^3.0",
         "rector/rector": "^2.4",
         "roave/backward-compatibility-check": "^8.0",
         "testo/bridge-infection": "^0.1.6",
@@ -53,6 +53,38 @@
     "suggest": {
         "rasuvaeff/yii3-ab-testing-clickhouse": "Required by AbTestingClickHouseRoutes, which takes its tables and column order from that package; unnecessary if you route messages somewhere other than ClickHouse"
     },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../outbox",
+            "options": {
+                "symlink": false,
+                "versions": {
+                    "rasuvaeff/outbox": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../yii3-outbox-db",
+            "options": {
+                "symlink": false,
+                "versions": {
+                    "rasuvaeff/yii3-outbox-db": "3.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../yii3-outbox-clickhouse",
+            "options": {
+                "symlink": false,
+                "versions": {
+                    "rasuvaeff/yii3-outbox-clickhouse": "2.0.0"
+                }
+            }
+        }
+    ],
     "autoload": {
         "psr-4": {
             "Rasuvaeff\\Yii3AbTestingOutbox\\": "src/"
@@ -84,6 +116,9 @@
         "sort-packages": true
     },
     "extra": {
+        "branch-alias": {
+            "dev-master": "4.x-dev"
+        },
         "config-plugin": {
             "di": "di.php",
             "params": "params.php"

@@ -1,7 +1,7 @@
 # rasuvaeff/yii3-ab-testing-outbox
 
 Outbox producer for Yii3 A/B testing events. Records exposures/conversions as
-durable `yii3-outbox` messages; a worker exports them later.
+durable `rasuvaeff/outbox` messages; a worker exports them later.
 
 ## Install
 
@@ -60,7 +60,7 @@ use Rasuvaeff\Yii3AbTestingOutbox\OutboxConversionTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\AbTestingClickHouseRoutes;
 use Rasuvaeff\Yii3AbTestingOutbox\DefaultAbTestingOutboxMessageFactory;
 use Rasuvaeff\Yii3AbTestingOutbox\PseudonymousAggregateIdStrategy;
-use Rasuvaeff\Yii3Outbox\Outbox;
+use Rasuvaeff\Outbox\Outbox;
 
 $outbox = new Outbox(storage: $storage, clock: $clock);
 $factory = new DefaultAbTestingOutboxMessageFactory(
