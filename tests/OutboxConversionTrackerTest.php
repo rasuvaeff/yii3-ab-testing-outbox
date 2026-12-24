@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Rasuvaeff\Yii3AbTestingOutbox\Tests;
 
 use DateTimeImmutable;
+use Rasuvaeff\Outbox\InMemoryStorage;
+use Rasuvaeff\Outbox\Outbox;
 use Rasuvaeff\Yii3AbTesting\FlushableTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\DefaultAbTestingOutboxMessageFactory;
 use Rasuvaeff\Yii3AbTestingOutbox\OutboxConversionTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\PseudonymousAggregateIdStrategy;
-use Rasuvaeff\Yii3Outbox\InMemoryStorage;
-use Rasuvaeff\Yii3Outbox\Outbox;
 use Testo\Assert;
 use Testo\Codecov\Covers;
 use Testo\Lifecycle\BeforeTest;

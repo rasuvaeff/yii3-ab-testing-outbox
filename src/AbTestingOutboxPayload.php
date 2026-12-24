@@ -6,7 +6,7 @@ namespace Rasuvaeff\Yii3AbTestingOutbox;
 
 /**
  * Transport description produced by the message factory before it is handed to
- * {@see \Rasuvaeff\Yii3Outbox\Outbox::record()}: the message type, the JSON
+ * {@see \Rasuvaeff\Outbox\Outbox::record()}: the message type, the JSON
  * payload, and an optional aggregate id.
  *
  * @api

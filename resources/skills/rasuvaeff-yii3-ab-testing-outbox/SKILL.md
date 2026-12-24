@@ -10,7 +10,7 @@ description: >-
 
 # rasuvaeff/yii3-ab-testing-outbox
 
-A thin **producer**: turns core events into durable `yii3-outbox` messages. A
+A thin **producer**: turns core events into durable `rasuvaeff/outbox` messages. A
 worker drains them later. Namespace `Rasuvaeff\Yii3AbTestingOutbox\`.
 
 It does NOT export to ClickHouse, read the outbox, run a worker, or batch.

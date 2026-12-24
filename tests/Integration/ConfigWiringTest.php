@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Rasuvaeff\Yii3AbTestingOutbox\Tests\Integration;
 
+use Rasuvaeff\Outbox\InMemoryStorage;
+use Rasuvaeff\Outbox\Outbox;
 use Rasuvaeff\Yii3AbTesting\ConversionTracker;
 use Rasuvaeff\Yii3AbTesting\ExposureTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\AbTestingOutboxMessageFactoryInterface;
 use Rasuvaeff\Yii3AbTestingOutbox\OutboxConversionTracker;
 use Rasuvaeff\Yii3AbTestingOutbox\OutboxExposureTracker;
-use Rasuvaeff\Yii3Outbox\InMemoryStorage;
-use Rasuvaeff\Yii3Outbox\Outbox;
 use Testo\Assert;
 use Testo\Codecov\CoversNothing;
 use Testo\Expect;

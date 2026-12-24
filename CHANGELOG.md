@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0 — 2026-12-24
+
+See UPGRADE.md.
+
+- **Breaking:** the outbox core is now `rasuvaeff/outbox` ^0.1 (namespace `Rasuvaeff\Outbox`) instead of `rasuvaeff/yii3-outbox`. The trackers take `Rasuvaeff\Outbox\Outbox`. Message types, payloads, the ClickHouse routes and the configuration are unchanged.
+- The pipeline test runs against `rasuvaeff/yii3-outbox-db` ^3.0 and `rasuvaeff/yii3-outbox-clickhouse` ^2.0.
+
 ## 3.0.2 — 2026-11-27
 
 - Docs: the agent skill example passed one argument to `OutboxExposureTracker`/`OutboxConversionTracker`; both require the message factory.
