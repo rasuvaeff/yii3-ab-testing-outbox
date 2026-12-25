@@ -25,7 +25,7 @@
         "php": "8.3 - 8.5",
         "ext-json": "*",
         "psr/clock": "^1.0",
-        "rasuvaeff/outbox": "^0.1",
+        "rasuvaeff/outbox": "^1.0",
         "rasuvaeff/yii3-ab-testing": "^2.0"
     },
     "require-dev": {
@@ -37,8 +37,8 @@
         "rasuvaeff/clickhouse-toolkit": "^1.6",
         "rasuvaeff/rector-named-literals": "^1.0",
         "rasuvaeff/yii3-ab-testing-clickhouse": "^2.0",
-        "rasuvaeff/yii3-outbox-clickhouse": "^2.0",
-        "rasuvaeff/yii3-outbox-db": "^3.0",
+        "rasuvaeff/yii3-outbox-clickhouse": "^2.1",
+        "rasuvaeff/yii3-outbox-db": "^4.0",
         "rector/rector": "^2.4",
         "roave/backward-compatibility-check": "^8.0",
         "testo/bridge-infection": "^0.1.6",

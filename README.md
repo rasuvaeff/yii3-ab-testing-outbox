@@ -44,7 +44,7 @@ visitor's latency.
 
 - PHP 8.3+
 - `rasuvaeff/yii3-ab-testing` ^2.0
-- `rasuvaeff/outbox` ^0.1
+- `rasuvaeff/outbox` ^1.0
 - `psr/clock` ^1.0
 
 ## Installation

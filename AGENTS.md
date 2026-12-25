@@ -81,9 +81,8 @@ CI.
   applying every `M*.php` in name order. Listing one class froze the test schema
   at the shape the dependency had when the test was written: 2.2.0 added
   `claimed_at`, `DbOutboxStorage::save()` started writing it, and the job broke
-  on `master` without a single change in this package. Discovery also keeps the
-  `require-dev` floor at `^2.0`, so `Prefer lowest` resolves one migration and
-  the newest resolves two, both green.
+  on `master` without a single change in this package. With discovery a new
+  migration of the dependency needs no change here.
 - **The pipeline job skips itself without `CLICKHOUSE_HOST`.** A green
   `composer build` says nothing about it — run the Integration suite against a
   live container (recipe in the root `AGENTS.md`) before claiming it works.
