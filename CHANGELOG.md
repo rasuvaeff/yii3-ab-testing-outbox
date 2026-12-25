@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.0 — 2026-12-25
+
+See UPGRADE.md.
+
+- Needs `rasuvaeff/outbox` ^1.0, and therefore a storage and an exporter released for it: `rasuvaeff/yii3-outbox-db` ^4.0, `rasuvaeff/yii3-outbox-clickhouse` ^2.1. The code, message types and payloads of this package are unchanged.
+
 ## 4.0.0 — 2026-12-24
 
 See UPGRADE.md.

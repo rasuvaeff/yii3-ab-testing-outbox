@@ -1,5 +1,18 @@
 # Upgrade guide
 
+## 4.0 → 4.1
+
+The core is now `rasuvaeff/outbox` ^1.0. The storage and the exporter released
+before it require the 0.x core, so raise them in the same command:
+
+```bash
+composer require -W rasuvaeff/yii3-ab-testing-outbox:^4.1 rasuvaeff/outbox:^1.0 \
+    rasuvaeff/yii3-outbox-db:^4.0 rasuvaeff/yii3-outbox-clickhouse:^2.1
+```
+
+Nothing changes in this package: the trackers, message types and payloads are
+the same, and messages already in the table are exported as before.
+
 ## 3.0 → 4.0
 
 ```bash
