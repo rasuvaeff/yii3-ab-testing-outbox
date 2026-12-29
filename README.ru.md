@@ -8,241 +8,113 @@
 [![License](https://poser.pugx.org/rasuvaeff/yii3-ab-testing-outbox/license)](https://packagist.org/packages/rasuvaeff/yii3-ab-testing-outbox)
 [English version](README.md)
 
-Записывает события показов и конверсий из
-[`rasuvaeff/yii3-ab-testing`](https://github.com/rasuvaeff/yii3-ab-testing) в
-[`rasuvaeff/outbox`](https://github.com/rasuvaeff/outbox) как
-долговечные сообщения. Путь запроса остаётся быстрым и переживает сбои
-аналитики; воркер асинхронно выгружает outbox (например, через
-`yii3-outbox-clickhouse`).
+Отправляет события [`rasuvaeff/yii3-ab-testing`](https://github.com/rasuvaeff/yii3-ab-testing)
+в [`rasuvaeff/outbox`](https://github.com/rasuvaeff/outbox): конверсия пишется в
+транзакции заказа, поэтому не бывает заказа без его конверсии и конверсии без её
+заказа. Пакет связывает в контейнере
+[`rasuvaeff/ab-testing-outbox`](https://github.com/rasuvaeff/ab-testing-outbox),
+другого собственного API у него нет.
 
-> Используете AI-ассистента? В [llms.txt](llms.txt) — компактный API-справочник,
-> которым можно поделиться с моделью.
-> Проекты с Composer-плагином [llm/skills](https://github.com/roxblnfk/skills)
-> дополнительно получают agent skill этого пакета: он автоматически синкается в
-> `.agents/skills/` при установке.
-
-> **Сайт документации:** [rasuvaeff.github.io/yii3-ab-testing](https://rasuvaeff.github.io/yii3-ab-testing/)
-> охватывает всё семейство, включая
-> [матрицу интеграций](https://rasuvaeff.github.io/yii3-ab-testing/integration)
-> для сборки своей комбинации (на английском).
-
-## Durable против log shipping
-
-У семейства два пути доставки, и оба пишут одинаковые строки в таблицы схемы v2
-из `yii3-ab-testing-clickhouse`. Этот пакет — durable-путь.
-
-| | Durable (этот пакет) | Log shipping |
-|---|---|---|
-| Пакеты | `yii3-ab-testing-outbox` + `yii3-outbox-db` + `yii3-outbox-clickhouse` | `LoggerExposureTracker` / `LoggerConversionTracker` из ядра + Vector / Fluent Bit |
-| Батчинг | крупный, меж-запросный, силами воркера | силами коллектора |
-| Переживает аварию ClickHouse | да | насколько буферизует коллектор |
-| Настройка | воркер + outbox-хранилище | уже работающий конвейер логов |
-
-Прямой writer в ClickHouse из `yii3-ab-testing-clickhouse` 1.x удалён в 2.0:
-под PHP-FPM он вставлял несколько строк на каждый запрос внутри латентности
-посетителя.
+> Используете ИИ-ассистента? В [llms.txt](llms.txt) — краткий справочник по API, который можно передать модели.
+> В проектах с Composer-плагином [llm/skills](https://github.com/roxblnfk/skills) при установке в `.agents/skills/` появляется и скилл пакета.
 
 ## Требования
 
-- PHP 8.3+
-- `rasuvaeff/yii3-ab-testing` ^2.0
-- `rasuvaeff/outbox` ^1.0
-- `psr/clock` ^1.0
+- PHP 8.3 – 8.6, 64-битный
+- `rasuvaeff/ab-testing` ^0.1, `rasuvaeff/ab-testing-outbox` ^0.1
+- `rasuvaeff/outbox` ^1.0 и его хранилище в контейнере, например
+  `rasuvaeff/yii3-outbox-db`
+- в приложении — `rasuvaeff/yii3-ab-testing` ^3.0
 
 ## Установка
 
 ```bash
-composer require rasuvaeff/yii3-ab-testing-outbox
-```
-
-Для полного долговечного пути в ClickHouse установите также DB-хранилище и
-экспортёр, на которых работает проверенный pipeline:
-
-```bash
-composer require rasuvaeff/yii3-outbox-db rasuvaeff/yii3-outbox-clickhouse
+composer require rasuvaeff/yii3-ab-testing-outbox rasuvaeff/yii3-outbox-db
 ```
 
 ## Использование
 
+Пакет связывает `EventTracker`. Если вы связывали его сами, уберите эту строку, а
+`AbTesting` и `Experiments` используйте как раньше:
+
 ```php
-use Rasuvaeff\Yii3AbTesting\AbTesting;
-use Rasuvaeff\Yii3AbTestingOutbox\DefaultAbTestingOutboxMessageFactory;
-use Rasuvaeff\Yii3AbTestingOutbox\OutboxConversionTracker;
-use Rasuvaeff\Yii3AbTestingOutbox\OutboxExposureTracker;
-use Rasuvaeff\Yii3AbTestingOutbox\PseudonymousAggregateIdStrategy;
-use Rasuvaeff\Outbox\Outbox;
-
-$outbox = new Outbox(storage: $storage, clock: $clock);   // storage from yii3-outbox-db
-$messageFactory = new DefaultAbTestingOutboxMessageFactory(
-    aggregateIdStrategy: new PseudonymousAggregateIdStrategy(secret: $_ENV['AB_AGGREGATE_SECRET']),
-);
-$ab = new AbTesting(
-    provider: $provider,
-    strategy: $strategy,
-    exposureTracker: new OutboxExposureTracker($outbox, $messageFactory),
-    conversionTracker: new OutboxConversionTracker($outbox, $messageFactory),
-);
-
-$assignment = $ab->assign(experiment: 'checkout', subjectId: $userId);
-// Фасад минтит событие и вызывает трекер; идентичность едет вместе с ним,
-// поэтому повтор одного доменного события остаётся одной строкой.
-$exposure = $ab->trackExposure($assignment);
-// позже, при достижении цели:
-$ab->trackConversion($assignment, goal: 'purchase', exposure: $exposure);
+$db->transaction(function () use ($orders, $order, $abTesting, $receipt): void {
+    $orders->markPaid($order);
+    $abTesting->convert($receipt, 'purchase', key: $order->number, value: $total, occurredAt: $order->paidAt);
+});
 ```
 
-### Payload
-
-Сообщения `ab.exposure` / `ab.conversion` несут каноническую строку схемы v2,
-которую собирает `CanonicalEventSerializer` ядра — а не этот пакет. Это
-сознательно: в v1 каждый путь доставки строил свой массив, они теряли разные
-поля, и никто этого не замечал, пока данные уже не были испорчены.
-
-```json
-{"v":2,"event_id":"0198f2c1-4d3a-7c9e-8b21-6f4a2d9e0c17","occurred_at":"2026-08-01 10:00:00.123","experiment":"checkout","variant":"green","subject_id":"user-1","decision_reason":"assigned","assignment_source":"computed","experiment_revision":"db:7","environment":"production","dimensions":"{\"country\":\"RU\"}"}
-```
-
-Конверсии добавляют `goal` и `exposure_event_id`.
-
-| Поле | Замечание |
+| Событие | Тип сообщения |
 |---|---|
-| `v` | поколение схемы; транспортная мета, в ClickHouse не пишется |
-| `event_id` | минтит ядро; ключ дедупликации всего конвейера |
-| `occurred_at` | время события, а не экспорта — от него зависит ключ партиционирования |
-| `decision_reason` | `assigned`, `forced`, `fallback_disabled`, `fallback_targeting_mismatch`; участием считается только `assigned` |
-| `assignment_source` | `computed` или `store` (выдан sticky-хранилищем) |
-| `dimensions` | JSON-**строка**, а не вложенный объект: экспортёр отвергает нескалярные поля payload |
+| Показ | `ab.exposure.v1` |
+| Конверсия | `ab.conversion.v1` |
+| Возврат | `ab.refund.v1` |
 
-Измерения фильтрует `AllowListAnalyticsContextPolicy` ядра, настраиваемая на
-фасаде `AbTesting`. Она переехала туда в 2.0, чтобы один allow-list применялся
-ко всем путям доставки; настроенная здесь, она фильтровала только durable-путь.
+### Показы и транзакции
 
-Потребители payload обязаны ветвиться по `v` и принимать каждую версию,
-объявленную во время выката — как дренировать сообщения v1, поставленные в
-очередь до апгрейда, см. [UPGRADE.md](UPGRADE.md).
-
-`AbTestingOutboxEventType` фиксирует два типа сообщений (`ab.exposure`,
-`ab.conversion`); `AbTestingOutboxPayload` — то, что фабрика передаёт в
-`Outbox::record()`: тип, JSON-payload и aggregate id.
-
-### Идентичность и повторы
-
-`PseudonymousAggregateIdStrategy` выдаёт стабильные HMAC-SHA-256 id вида
-`exposure:<digest>` и не копирует raw `subject_id` в top-level колонку outbox.
-Конструктор требует непустой секрет приложения; пустое или состоящее из пробелов
-значение вызывает `InvalidArgumentException`. Для своей политики группировки
-реализуйте `AggregateIdStrategyInterface`.
-
-Стандартная config-plugin factory настраивается через params приложения:
+`yii3-outbox-db` с параметром `require_transaction` отказывает в записи вне транзакции.
+Показ записывается при просмотре страницы, где её обычно нет, поэтому откройте её:
 
 ```php
-'rasuvaeff/yii3-ab-testing-outbox' => [
-    'aggregateIdSecret' => $_ENV['AB_AGGREGATE_SECRET'],
-],
+$exposure = $db->transaction(static fn (): ?ExposureEvent => $experiments->expose($assignment));
 ```
 
-Измерения здесь больше не настраиваются — allow-list живёт на фасаде
-`AbTesting`, поэтому применяется ко всем путям доставки, а не только к этому.
+Без этого параметра показ — одна вставка, и делать ничего не нужно.
 
-Идентификатор события приходит из самого события: ядро его минтит, трекер
-пишет его в payload **и** передаёт в `Outbox::record(id: ...)`. Эти два значения
-обязаны совпадать: экспортёр вправе заполнить колонку `event_id` из любого из
-них, а расхождение расщепит одно событие на две строки, которые никогда не
-схлопнутся.
+### Когда outbox не работает
 
-### Маршрутизация ClickHouse
+| `failSafeExposures` | Показ | Конверсия, возврат |
+|---|---|---|
+| `false`, по умолчанию | Исключение | Исключение |
+| `true` | Попадает в PSR-3-журнал, страница живёт | Исключение: без события заказ сохранять нельзя |
 
-`AbTestingClickHouseRoutes::map()` — карта маршрутов для `yii3-outbox-clickhouse`.
-Она направляет сообщения в таблицы схемы v2, которыми владеет
-`yii3-ab-testing-clickhouse`, и берёт их имена и порядок колонок из
-`AnalyticsSchemaV2`, а не дублирует их: INSERT перечисляет колонки по позиции,
-и разошедшаяся копия списка молча писала бы значения не в те колонки.
+Не включайте его для показов внутри транзакции PostgreSQL: неудавшийся запрос уже
+сломал транзакцию.
 
-```php
-use Rasuvaeff\Yii3AbTestingClickHouse\SchemaMigrations;
-use Rasuvaeff\Yii3AbTestingOutbox\AbTestingClickHouseRoutes;
+### В ClickHouse
 
-(new SchemaMigrations($clickHouseClient))->apply();   // создаёт ab_exposures_v2 / ab_conversions_v2
-
-$router = new MapClickHouseMessageRouter(routes: AbTestingClickHouseRoutes::map());
-```
-
-Воркер дренирует outbox командой `./yii outbox:clickhouse:export`.
-
-`yii3-ab-testing-clickhouse` указан в `suggest`, а не в `require`: продюсеру,
-который маршрутизирует сообщения не в ClickHouse, пакет схемы не нужен, а без
-него `AbTestingClickHouseRoutes` просто не загружается.
-
-**Обновление с payload'ов 1.x.** Сообщения, поставленные в очередь до
-обновления, несут payload v1 без `decision_reason` и `dimensions`, поэтому в
-таблицы v2 их не записать. `AbTestingClickHouseRoutes::legacyV1Map()` направляет
-их в таблицы v1 `ab_outbox_exposures` / `ab_outbox_conversions`, DDL которых
-ради этого по-прежнему лежит в `migrations/`. Держите обе карты, пока очередь не
-опустеет, — см. [UPGRADE.md](UPGRADE.md).
-
-### Yii3 DI
-
-`config/di.php` биндит `ExposureTracker` и `ConversionTracker`. Биндите каждый
-из **единственного** источника — установка рядом с другим tracker-бэкендом,
-который тоже их биндит, вызывает ошибку `yiisoft/config` `Duplicate key`.
-Фабрика сообщений, которую он внедряет, биндится здесь же и строится из
-param'а `aggregateIdSecret`. Чтобы
-использовать несколько приёмников одновременно, скомпонуйте их в конфиге
-приложения:
+Таблицы, маршруты и отчёт — в `rasuvaeff/ab-testing-clickhouse`, сообщения доставляет
+`rasuvaeff/yii3-outbox-clickhouse`:
 
 ```php
-use Psr\Log\LoggerInterface;
-use Rasuvaeff\Yii3AbTesting\CompositeExposureTracker;
-use Rasuvaeff\Yii3AbTesting\ExposureTracker;
-use Rasuvaeff\Yii3AbTesting\LoggerExposureTracker;
-use Rasuvaeff\Yii3AbTestingOutbox\AbTestingOutboxMessageFactoryInterface;
-use Rasuvaeff\Yii3AbTestingOutbox\OutboxExposureTracker;
-use Rasuvaeff\Outbox\Outbox;
+// config/common/params.php
+use Rasuvaeff\AbTesting\ClickHouse\AnalyticsSchema;
 
 return [
-    ExposureTracker::class => static fn (
-        Outbox $outbox,
-        AbTestingOutboxMessageFactoryInterface $messageFactory,
-        LoggerInterface $log,
-    ): ExposureTracker => new CompositeExposureTracker(
-        new OutboxExposureTracker($outbox, $messageFactory),
-        new LoggerExposureTracker($log),
-    ),
+    'rasuvaeff/yii3-outbox-clickhouse' => [
+        'routes' => (new AnalyticsSchema())->routes(),
+    ],
 ];
 ```
 
+### Параметры
+
+| Параметр | По умолчанию | Что значит |
+|---|---|---|
+| `failSafeExposures` | `false` | См. выше. Нужен `LoggerInterface` в контейнере |
+
 ## Безопасность
 
-- `subject_id` остаётся в analytics JSON payload как есть и может быть PII.
-  Псевдонимный aggregate id только уменьшает его присутствие в top-level
-  метаданных outbox, но не анонимизирует событие. Псевдонимизируйте значение до
-  `Assignment`, если payload не должен содержать исходный идентификатор.
-- Всегда передавайте приватный непустой aggregate-id secret. Пакет немедленно
-  выбрасывает исключение при создании стратегии или config-plugin wiring, если
-  секрет отсутствует или состоит из пробелов, поэтому небезопасный default не
-  попадёт в production.
-- Атрибуты context запрещены по умолчанию. Используйте короткий allow-list,
-  исключите секреты и высококардинальные значения, редактируйте их до записи в
-  outbox storage.
-- Payload'ы — это JSON-строки, записанные через outbox; `goal`/`experiment` —
-  доверенные аналитические размерности из вашего приложения.
+- В сообщении лежат идентификатор участника и атрибуты из `dimensions` как есть.
+  Используйте внутренние идентификаторы, не почту и не телефон.
+- Они остаются и в доставленных сообщениях: удаляйте их со временем командой
+  `./yii outbox:purge` из `yii3-outbox-db`.
 
 ## Примеры
 
-См. [`examples/`](examples/).
+См. [examples/](examples/README.md).
 
 ## Разработка
 
 ```bash
+make install
 make build
+make cs-fix
+make psalm
 make test
-make test-coverage
 make mutation
-vendor/bin/testo --suite=Integration # требует CLICKHOUSE_HOST; в CI запускается с живым ClickHouse
+make release-check
 ```
-
-Инструкции по Docker с монтированием корня монорепо см. в [AGENTS.md](AGENTS.md)
-(path-репозиторий).
 
 ## Лицензия
 
