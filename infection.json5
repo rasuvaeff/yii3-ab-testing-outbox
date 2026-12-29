@@ -7,10 +7,11 @@
         "text": "php://stderr",
         "summary": "build/infection-summary.log"
     },
-    "phpUnit": {
-        "configDir": "."
-    },
     "testFramework": "testo",
+    // Unit only: every package declares a Benchmarks suite (testo.php), and Infection's initial
+    // test run would execute it. A timing-sensitive benchmark fails under host load and aborts
+    // the whole mutation run (result, 2026-11-03). Benchmarks mutate nothing and kill nothing.
+    "testFrameworkOptions": "--suite=Unit",
     "minMsi": 100,
     "mutators": {
         "@default": true,
@@ -31,6 +32,10 @@
         // so it is reported Not Covered and can never be killed, whatever #[Covers]
         // says. Measured on pinned-http-client 2026-11-01: 4 of 4 such mutants were
         // Not Covered, none killed.
-        "PublicVisibility": false
+        "PublicVisibility": false,
+        // Off for the same reason: a ProtectedVisibility mutant on a protected method's
+        // signature line is Not Covered and cannot be killed. Measured on
+        // understudy-phpunit 2026-11-01: 4 of 4 such mutants were Not Covered.
+        "ProtectedVisibility": false
     }
 }
