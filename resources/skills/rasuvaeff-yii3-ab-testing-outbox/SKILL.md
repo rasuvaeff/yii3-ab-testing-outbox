@@ -17,7 +17,9 @@ Binds `EventTracker` to `OutboxTracker`; there is nothing to call. The params ar
 
 ## Set up
 
-1. Install an outbox storage that binds `Outbox`, such as `rasuvaeff/yii3-outbox-db`.
+1. Install a package that binds the storage of the outbox, such as
+   `rasuvaeff/yii3-outbox-db`, and bind `Psr\Clock\ClockInterface` in the application:
+   `Outbox` needs both.
 2. Remove the application's binding of `EventTracker`.
 3. Call `convert()` and `refund()` in the transaction that saves the order.
 4. For a report in ClickHouse: `rasuvaeff/yii3-outbox-clickhouse` with the param
@@ -27,6 +29,7 @@ Binds `EventTracker` to `OutboxTracker`; there is nothing to call. The params ar
 
 | Symptom | Cause |
 |---|---|
+| No definition for `Psr\Clock\ClockInterface` | The application binds no PSR-20 clock |
 | `expose()` throws `OutboxWriteOutsideTransactionException` | `require_transaction` of `yii3-outbox-db`: wrap the call in a transaction |
 | A page fails with the outbox | `failSafeExposures: true`, unless exposures are written inside a PostgreSQL transaction |
 | Messages stay pending | No exporter for the `ab.*` types is running |

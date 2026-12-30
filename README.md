@@ -24,6 +24,7 @@ container and has no other API of its own.
 - `rasuvaeff/ab-testing` ^0.1, `rasuvaeff/ab-testing-outbox` ^0.1
 - `rasuvaeff/outbox` ^1.0 with a storage in the container, such as
   `rasuvaeff/yii3-outbox-db`
+- a PSR-20 clock: `Psr\Clock\ClockInterface` bound by the application, `Outbox` needs it
 - in an application, `rasuvaeff/yii3-ab-testing` ^3.0
 
 ## Installation

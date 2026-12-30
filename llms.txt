@@ -12,7 +12,7 @@ composer require rasuvaeff/yii3-ab-testing-outbox rasuvaeff/yii3-outbox-db
 ## Rules
 
 - `EventTracker` is bound here: do not bind it yourself.
-- `Rasuvaeff\Outbox\Outbox` must be in the container: `rasuvaeff/yii3-outbox-db` binds it.
+- `Rasuvaeff\Outbox\Outbox` is built by the container from two bindings: its storage (`rasuvaeff/yii3-outbox-db` binds it) and `Psr\Clock\ClockInterface`, which the application binds.
 - Record a conversion and a refund in the transaction that changes the order.
 - With `require_transaction` of `yii3-outbox-db` an exposure needs a transaction too.
 - `occurredAt` comes from the order, not from the clock: a repeat then has the same time.
