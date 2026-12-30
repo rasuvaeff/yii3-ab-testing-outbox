@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.0.0 — 2026-12-30
+
+New code on `rasuvaeff/ab-testing-outbox`. See UPGRADE.md.
+
+- **Breaking:** the trackers, payloads, message factory and ClickHouse routes of 4.x are
+  gone. This package binds `EventTracker`; the messages are in
+  `rasuvaeff/ab-testing-outbox`, the routes in `rasuvaeff/ab-testing-clickhouse`.
+- **Breaking:** message types `ab.exposure.v1`, `ab.conversion.v1`, and a new one,
+  `ab.refund.v1`.
+- **Breaking:** one param, `failSafeExposures`: a failed exposure goes to the log.
+
 ## 4.1.0 — 2026-12-25
 
 See UPGRADE.md.
