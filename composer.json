@@ -25,8 +25,8 @@
         "php": "8.3 - 8.6",
         "psr/container": "^2.0",
         "psr/log": "^3.0",
-        "rasuvaeff/ab-testing": "^0.1",
-        "rasuvaeff/ab-testing-outbox": "^0.1",
+        "rasuvaeff/ab-testing": "^0.2",
+        "rasuvaeff/ab-testing-outbox": "^0.2",
         "rasuvaeff/outbox": "^1.0"
     },
     "require-dev": {
@@ -36,7 +36,7 @@
         "maglnet/composer-require-checker": "^4.17",
         "psr/clock": "^1.0",
         "rasuvaeff/rector-named-literals": "^1.0",
-        "rasuvaeff/yii3-ab-testing": "^3.0",
+        "rasuvaeff/yii3-ab-testing": "^3.1",
         "rector/rector": "^2.4",
         "roave/backward-compatibility-check": "^8.0",
         "testo/bridge-infection": "^0.1.6",

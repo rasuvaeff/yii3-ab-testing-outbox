@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Needs `rasuvaeff/ab-testing` 0.2 and `rasuvaeff/ab-testing-outbox` 0.2. Nothing changes
+  in the messages.
+
 ## 5.0.0 — 2026-12-30
 
 New code on `rasuvaeff/ab-testing-outbox`. See UPGRADE.md.
