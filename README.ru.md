@@ -25,7 +25,7 @@
 - `rasuvaeff/outbox` ^1.0 и его хранилище в контейнере, например
   `rasuvaeff/yii3-outbox-db`
 - часы PSR-20: `Psr\Clock\ClockInterface` связывает приложение, они нужны `Outbox`
-- в приложении — `rasuvaeff/yii3-ab-testing` ^3.0
+- в приложении — `rasuvaeff/yii3-ab-testing` ^3.1
 
 ## Установка
 
